@@ -1,0 +1,246 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --ink: #142e2a;
+  --note: #52665f;
+  --stroke: #d7e1db;
+  --accent: #076749;
+  --on: #fff;
+  --over: #f0f6f3;
+  --strong: #045639;
+  --mat: #edf2ef;
+  --dot: #d2dcd6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17201e;
+    --ink: #edf6f1;
+    --note: #b3c5be;
+    --stroke: #3d5049;
+    --over: #273732;
+    --accent: #94f3c5;
+    --strong: #b7fbd9;
+    --on: #112e25;
+    --mat: #0e1715;
+    --dot: #21332f;
+  }
+}
+body {
+  margin: 0;
+  font:
+    14px/1.5 system-ui,
+    "Microsoft YaHei UI",
+    sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+a {
+  color: var(--note);
+  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+  color: var(--accent);
+}
+a:active {
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+button {
+  display: inline-flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  min-height: 38px;
+  padding: 7px 14px;
+  font: inherit;
+  font-weight: 550;
+  white-space: nowrap;
+  border-radius: 9px;
+  border: 1px solid var(--stroke);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: var(--over);
+  border-color: var(--accent);
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+button.primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on);
+}
+button.primary:hover:not(:disabled) {
+  background: var(--strong);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.brand {
+  font-size: 17px;
+  font-weight: 680;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  letter-spacing: -0.35px;
+}
+.popup {
+  width: 264px;
+  padding: 17px 17px 8px;
+}
+.popup main {
+  display: grid;
+  gap: 9px;
+  margin-top: 17px;
+}
+.popup button {
+  min-height: 43px;
+}
+.popup p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--note);
+}
+.popup p:empty {
+  display: none;
+}
+.popup footer {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.preview {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.bar,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.bar {
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--stroke);
+}
+.actions {
+  gap: 8px;
+  margin-left: auto;
+}
+#size {
+  color: var(--note);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#zoom {
+  background: none;
+  border-color: transparent;
+  color: var(--note);
+}
+#zoom:hover {
+  color: var(--ink);
+  background: var(--over);
+}
+#canvas {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  overflow: auto;
+  padding: 36px;
+  background: radial-gradient(var(--dot) 0.85px, transparent 1px) 0 0 / 16px 16px var(--mat);
+}
+#image,
+#message {
+  margin: auto;
+  flex: none;
+}
+#image {
+  background-color: white;
+  background-image: repeating-conic-gradient(#f2f4f3 0 25%, white 0 50%);
+  background-size: 18px 18px;
+  box-shadow:
+    0 8px 34px #001d170d,
+    0 0 0 1px #142e2a18;
+}
+#image:not(.actual) {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+footer.bar {
+  border-top: 1px solid var(--stroke);
+  border-bottom: 0;
+  font-size: 13px;
+  padding-block: 7px;
+  color: var(--note);
+}
+#note {
+  margin-right: auto;
+  max-width: 70ch;
+}
+@media (max-width: 650px) {
+  .bar {
+    padding: 12px;
+    gap: 10px;
+  }
+  #size {
+    margin-left: auto;
+  }
+  .actions {
+    width: 100%;
+    gap: 6px;
+  }
+  .actions button {
+    font-size: 13px;
+    padding-inline: 7px;
+    flex: auto;
+    min-height: 42px;
+  }
+  #canvas {
+    padding: 16px;
+  }
+  #note:not(:empty) {
+    width: 100%;
+  }
+}
+@media (pointer: coarse) {
+  button,
+  .popup button,
+  .actions button,
+  a {
+    min-height: 44px;
+  }
+}

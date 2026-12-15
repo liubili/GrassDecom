@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GrassDecom</title>
+    <link rel="icon" href="icons/48.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="common.js"></script>
+    <script defer src="preview.js"></script>
+  </head>
+  <body class="preview">
+    <header class="bar">
+      <div class="brand"><img alt="" src="icons/48.png" width="28" height="28" />GrassDecom</div>
+      <span id="size"></span>
+      <div class="actions">
+        <button type="button" id="zoom" data-msg="actual" disabled></button>
+        <button type="button" id="copy" data-msg="copy" disabled></button>
+        <button type="button" id="save" class="primary" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg>
+          <span data-msg="save"></span>
+        </button>
+      </div>
+    </header>
+    <main id="canvas">
+      <img id="image" hidden alt="" />
+      <p id="message" role="status" data-msg="starting"></p>
+    </main>
+    <footer class="bar">
+      <span id="note" role="status"></span>
+      <a target="_blank" rel="noreferrer" href="https://github.com/liubili/GrassDecom/blob/main/LICENSE"
+        >GPL-3.0</a
+      >
+      <a target="_blank" rel="noreferrer" href="https://github.com/liubili/GrassDecom">GitHub</a>
+      <a
+        target="_blank"
+        rel="noreferrer"
+        href="https://github.com/liubili/GrassDecom/issues"
+        data-msg="feedback"
+      ></a>
+      <a target="_blank" rel="noreferrer" href="https://ifdian.net/a/liu_bili_Grass" data-msg="support"></a>
+    </footer>
+  </body>
+</html>

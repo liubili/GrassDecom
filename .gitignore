@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.test/
+.DS_Store
+Thumbs.db
+*.pem
+*.key
+*.pfx
+*.zip
+.env*
+*.log

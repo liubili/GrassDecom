@@ -1,0 +1,80 @@
+{
+  "name": {
+    "message": "GrassDecom – 网页转 SVG"
+  },
+  "title": {
+    "message": "导出 SVG"
+  },
+  "description": {
+    "message": "选取网页元素或当前可见区域，保存为 SVG。"
+  },
+  "pick": {
+    "message": "选择元素"
+  },
+  "view": {
+    "message": "当前视口"
+  },
+  "feedback": {
+    "message": "反馈"
+  },
+  "preview": {
+    "message": "SVG 预览"
+  },
+  "save": {
+    "message": "下载 SVG"
+  },
+  "copy": {
+    "message": "复制代码"
+  },
+  "copied": {
+    "message": "已复制"
+  },
+  "fit": {
+    "message": "适应窗口"
+  },
+  "actual": {
+    "message": "原始大小"
+  },
+  "blocked": {
+    "message": "请在普通网页上使用。"
+  },
+  "noTab": {
+    "message": "当前页面暂时无法读取，请刷新后再试。"
+  },
+  "failed": {
+    "message": "导出失败，请试试更小的范围。"
+  },
+  "expired": {
+    "message": "预览已失效，请回到网页重新导出。"
+  },
+  "empty": {
+    "message": "没有找到可导出的内容。"
+  },
+  "large": {
+    "message": "内容过多，请选择小一点的元素。"
+  },
+  "skipped": {
+    "message": "部分图片或效果已跳过。"
+  },
+  "masked": {
+    "message": "已隐藏表单值和可编辑区域。"
+  },
+  "pickTips": {
+    "message": "点击导出 · ↑ 父级 · ↓ 子级 · Esc 取消"
+  },
+  "starting": {
+    "message": "准备中…"
+  },
+  "copyFailed": {
+    "message": "无法复制，请下载 SVG。"
+  },
+  "previewAlt": {
+    "message": "导出的 SVG 预览"
+  },
+  "source": {
+    "message": "源码"
+  },
+  "support": {
+    "message": "赞助"
+  }
+}

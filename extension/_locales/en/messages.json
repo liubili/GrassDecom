@@ -1,0 +1,80 @@
+{
+  "name": {
+    "message": "GrassDecom – Web to SVG"
+  },
+  "title": {
+    "message": "Export SVG"
+  },
+  "description": {
+    "message": "Select an element or the visible page and save it as SVG."
+  },
+  "pick": {
+    "message": "Select an element"
+  },
+  "view": {
+    "message": "Current viewport"
+  },
+  "feedback": {
+    "message": "Feedback"
+  },
+  "preview": {
+    "message": "SVG preview"
+  },
+  "save": {
+    "message": "Download SVG"
+  },
+  "copy": {
+    "message": "Copy code"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "fit": {
+    "message": "Fit"
+  },
+  "actual": {
+    "message": "Actual size"
+  },
+  "blocked": {
+    "message": "Open a webpage and try again."
+  },
+  "noTab": {
+    "message": "This page is unavailable. Reload it and try again."
+  },
+  "failed": {
+    "message": "Export failed. Try a smaller selection."
+  },
+  "expired": {
+    "message": "This preview has expired. Export again from the page."
+  },
+  "empty": {
+    "message": "No visible content found."
+  },
+  "large": {
+    "message": "Selection too large. Choose a smaller element."
+  },
+  "skipped": {
+    "message": "Some images or effects were skipped."
+  },
+  "masked": {
+    "message": "Form fields and editable content are hidden."
+  },
+  "pickTips": {
+    "message": "Click to export · ↑ Parent · ↓ Child · Esc Cancel"
+  },
+  "starting": {
+    "message": "Preparing…"
+  },
+  "copyFailed": {
+    "message": "Couldn’t copy. Download the SVG instead."
+  },
+  "previewAlt": {
+    "message": "Preview of the exported SVG"
+  },
+  "source": {
+    "message": "Source"
+  },
+  "support": {
+    "message": "Sponsor"
+  }
+}
