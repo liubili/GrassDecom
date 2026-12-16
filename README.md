@@ -6,7 +6,7 @@
 [![CI](https://github.com/liubili/GrassDecom/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/liubili/GrassDecom/actions/workflows/ci.yml)
 [![GPL-3.0-only](https://img.shields.io/github/license/liubili/GrassDecom?label=License&color=2563af)](LICENSE)
 
-把网页元素或当前视口导出为 SVG，也可以嵌入本地图片。支持 Chrome 和 Edge。
+把网页元素或当前视口导出为 SVG，自动嵌入网页图片。支持 Chrome 和 Edge。
 
 [下载](https://github.com/liubili/GrassDecom/releases/latest) · [反馈](https://github.com/liubili/GrassDecom/issues/new/choose) · [爱发电](https://ifdian.net/a/liu_bili_Grass) · [English](docs/README.en.md)
 
@@ -30,9 +30,11 @@
 
 ## 图片
 
-用「导入图片」按首张图片的尺寸新建 SVG，也可以把图片拖进已有预览。拖动图片或用方向键调整位置，修改宽度时会保持比例。
+导出时会读取选区或视口里的图片和常见 CSS 背景图。响应式图片取浏览器当前显示的版本。点预览中的「网页图片」可单独保存，重复图片只列一次。
 
-支持 PNG、JPEG、WebP 和 GIF，每张最多 6 MiB，每份 SVG 最多 12 张。本地图片以原文件嵌入，离线可见。照片的拍摄信息也会保留，分享前请检查。
+能从同源缓存、`data:` 或同源 `blob:` 取到的原图按原文件嵌入。未命中缓存时，可读取的 `<img>` 会保存为 PNG 快照。受限或超出容量的图片可能跳过。原图可能包含画面外的部分和拍摄信息，分享前请检查。
+
+「导入本地图片」可新建 SVG，也可以把图片拖进预览。支持 PNG、JPEG、WebP 和 GIF，单张最多 6 MiB，最多添加 12 张。拖动或用方向键移动，修改宽度时保持比例。
 
 [参与开发](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [隐私](PRIVACY.md) · [GPL-3.0-only](LICENSE)
 

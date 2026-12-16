@@ -16,6 +16,7 @@ export const files = [
   "worker.js",
   "picker.js",
   "paint.js",
+  "page-images.js",
   "svg.js",
   "preview.html",
   "bitmap.js",

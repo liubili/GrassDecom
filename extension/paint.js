@@ -8,12 +8,19 @@
   const clamp = (n, limit = 1) => Math.min(limit, Math.max(0, n));
 
   // Commas and spaces inside color functions are not layer or stop separators.
-  function split(value, sep = ",") {
-    if (value.length > 32768) return [];
+  function split(value, sep = ",", limit = 32768) {
+    if (value.length > limit) return [];
+    let quoted = false;
     let depth = 0,
       start = 0;
     const result = [];
     for (let i = 0; i <= value.length; i++) {
+      if (value[i] === "\\") {
+        i++;
+        continue;
+      }
+      if (value[i] === '"') quoted = !quoted;
+      if (quoted) continue;
       if (value[i] === "(") depth++;
       if (value[i] === ")") depth--;
       if (i === value.length || (!depth && value[i] === sep)) {

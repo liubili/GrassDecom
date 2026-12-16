@@ -25,8 +25,17 @@ test("The extension needs only a user gesture and scripting", async () => {
     const src = await read(file);
     assert.doesNotMatch(
       src,
-      /\b(fetch|XMLHttpRequest|WebSocket|eval|sendBeacon|localStorage|indexedDB|innerHTML)\b\s*[(.=\[]/,
+      /\b(XMLHttpRequest|WebSocket|eval|sendBeacon|localStorage|indexedDB|innerHTML)\b\s*[(.=\[]/,
     );
+    assert.equal((src.match(/\bfetch\b\s*[(.=\[]/g) || []).length, file === "page-images.js" ? 1 : 0);
+    if (file === "page-images.js") {
+      const options = /await fetch\(target, \{([^{}]+)\}\)/.exec(src)?.[1];
+      assert.match(options, /mode: "same-origin"/);
+      assert.match(options, /cache: "only-if-cached"/);
+      assert.match(options, /referrerPolicy: "no-referrer"/);
+      assert.match(options, /redirect: "error"/);
+      assert(src.includes("navigator.serviceWorker?.controller"));
+    }
   }
 });
 test("Localizations match both UIs and the manifest", async () => {

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 liubili
 // SPDX-License-Identifier: GPL-3.0-only
+import { checkSources, checkControlledPage } from "./sources.mjs";
 import { checkImages } from "./images.mjs";
 import { checkRendering } from "./rendering.mjs";
 import { chromium } from "playwright";
@@ -14,6 +15,7 @@ await mkdir(out, { recursive: true });
 const fixture = await readFile("test/fixture.html");
 const paint = await readFile("test/paint.html");
 const icon = await readFile("extension/icons/mark.svg");
+const sourcePng = await readFile("extension/icons/128.png");
 const requests = [];
 const listen = async (serve) => {
   const server = createServer(serve);
@@ -22,6 +24,19 @@ const listen = async (serve) => {
 };
 const site = await listen((req, res) => {
   requests.push(req.url);
+  if (req.url === "/controlled/worker.js") {
+    res.setHeader("Content-Type", "text/javascript");
+    return res.end(
+      'self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));' +
+        'self.addEventListener("fetch", (e) => e.waitUntil(self.clients.matchAll().then((list) => {' +
+        ' for (const tab of list) tab.postMessage("intercepted"); })));',
+    );
+  }
+  if (req.url.startsWith("/asset.png") || req.url === "/uncached.png") {
+    res.setHeader("Content-Type", "image/png");
+    res.setHeader("Cache-Control", req.url === "/uncached.png" ? "no-store" : "public, max-age=3600");
+    return res.end(sourcePng);
+  }
   const svg = req.url === "/mark.svg";
   res.setHeader("Content-Type", svg ? "image/svg+xml" : "text/html;charset=utf-8");
   if (req.url === "/restricted")
@@ -272,7 +287,7 @@ try {
   assert.equal((full.svg.match(/Slot 01/g) || []).length, 1);
   assert(full.svg.includes("Shadow"));
   assert(!full.svg.includes("OFFSCREEN"));
-  assert(full.svg.includes("data:image/png;base64"));
+  assert(full.svg.includes("data:image/svg+xml;base64," + icon.toString("base64")));
   assert(full.svg.includes("26,480"));
   assert(full.svg.includes("&amp;") && full.svg.includes("&lt;"));
   assert.match(await full.tab.locator("#note").innerText(), /skipped|跳过/i);
@@ -313,7 +328,9 @@ try {
   assert(strict.svg.includes("查看明细"));
   await strict.tab.close();
   await checkRendering({ page, action, preview, url: site.address + "/paint" });
+  await checkSources({ page, action, preview, requests, site, other, icon, sourcePng, out });
   await checkImages({ page, action, preview, until, browser, id, out, requests });
+  await checkControlledPage({ page, action, preview, site, requests });
   assert.deepEqual(errors, []);
   console.log(
     "PASS / denied access, missing URL, pick, keyboard, cancel, viewport, copy payload, save, privacy, CSP, SVG, reload, single-use data",

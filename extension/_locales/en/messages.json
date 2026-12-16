@@ -6,7 +6,7 @@
     "message": "Export SVG"
   },
   "description": {
-    "message": "Save a web element or the current viewport as SVG and embed local images."
+    "message": "Export a page element or the viewport to SVG with embedded images. Save individual originals from the preview."
   },
   "pick": {
     "message": "Select an element"
@@ -84,10 +84,10 @@
     "message": "Sponsor"
   },
   "importImage": {
-    "message": "Import images"
+    "message": "Import local image"
   },
   "embedImage": {
-    "message": "Add images"
+    "message": "Add local image"
   },
   "pickFiles": {
     "message": "Choose images"
@@ -142,5 +142,35 @@
   },
   "addFailed": {
     "message": "Couldn’t open the image. Pick a different file."
+  },
+  "pageImages": {
+    "message": "Page images"
+  },
+  "original": {
+    "message": "Original"
+  },
+  "snapshot": {
+    "message": "Snapshot"
+  },
+  "unavailable": {
+    "message": "Unavailable"
+  },
+  "saveOriginal": {
+    "message": "Save original"
+  },
+  "saveSnapshot": {
+    "message": "Save snapshot"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "sourceHint": {
+    "message": "Originals may include cropped areas and photo metadata. Check before sharing."
+  },
+  "sourceMissing": {
+    "message": "Some images were unavailable or exceeded the size limit and were skipped."
+  },
+  "exportHint": {
+    "message": "Available page images are embedded automatically."
   }
 }

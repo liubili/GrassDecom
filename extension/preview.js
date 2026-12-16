@@ -2,6 +2,79 @@
 // SPDX-License-Identifier: GPL-3.0-only
 document.title = msg("preview") + " · GrassDecom";
 
+// Read only the image elements we created. Never insert the page's SVG into
+// the preview DOM or offer a link back to an address supplied by the page.
+function pageImages({ svg, assets = [], missed = 0 }) {
+  if (!assets.length && !missed) return;
+  const button = byId("sources");
+  const gallery = byId("gallery");
+  const list = byId("sourceList");
+  const original = assets.filter((entry) => entry.original).length;
+  const totals = [
+    original && msg("original") + " " + original,
+    assets.length > original && msg("snapshot") + " " + (assets.length - original),
+    missed && msg("unavailable") + " " + missed,
+  ];
+  button.textContent = msg("pageImages") + " (" + assets.length + ")";
+  button.hidden = false;
+  byId("sourceStatus").textContent = totals.filter(Boolean).join(" · ");
+  byId("sourceHint").hidden = !original;
+  byId("sourceMissing").hidden = !missed;
+  const formats = {
+    png: "png",
+    jpeg: "jpg",
+    gif: "gif",
+    webp: "webp",
+    avif: "avif",
+    bmp: "bmp",
+    "svg+xml": "svg",
+  };
+  function populate() {
+    const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+    for (const [index, item] of assets.entries()) {
+      const element = doc.getElementById(item.id);
+      if (element?.localName !== "image") continue;
+      const data = element.getAttribute("href") || "";
+      const match = /^data:image\/([a-z+]+);base64,/.exec(data);
+      if (!match || !Object.hasOwn(formats, match[1])) continue;
+      const ext = formats[match[1]];
+      const binary = atob(data.slice(match[0].length));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const row = document.createElement("li");
+      const thumbnail = document.createElement("img");
+      const info = document.createElement("div");
+      const title = document.createElement("strong");
+      const dimensions = document.createElement("span");
+      const download = document.createElement("a");
+      const url = URL.createObjectURL(new Blob([bytes], { type: "image/" + match[1] }));
+      thumbnail.alt = "";
+      thumbnail.loading = "lazy";
+      thumbnail.src = download.href = url;
+      title.textContent = msg(item.original ? "original" : "snapshot") + " · " + ext.toUpperCase();
+      dimensions.textContent = (item.viewBox ? "viewBox " : "") + item.width + " × " + item.height;
+      info.append(title, dimensions);
+      download.download =
+        "GrassDecom-" + String(index + 1).padStart(2, "0") + "-" + item.width + "x" + item.height + "." + ext;
+      download.textContent = msg(item.original ? "saveOriginal" : "saveSnapshot");
+      download.setAttribute(
+        "aria-label",
+        download.textContent + " " + (index + 1) + " · " + dimensions.textContent,
+      );
+      row.append(thumbnail, info, download);
+      list.append(row);
+    }
+  }
+  button.addEventListener("click", () => {
+    if (assets.length && !list.childElementCount) populate();
+    gallery.showModal();
+  });
+  gallery.addEventListener("close", () => {
+    for (const link of list.querySelectorAll("a")) URL.revokeObjectURL(link.href);
+    list.replaceChildren();
+  });
+}
+
 async function openPreview() {
   const standalone = location.hash === "#import";
   const message = byId("message");
@@ -43,7 +116,13 @@ async function openPreview() {
       return;
     }
     base = data.svg;
-    details = [data.skipped && msg("skipped"), data.masked && msg("masked")].filter(Boolean).join(" ");
+    details = [
+      data.skipped && msg("skipped"),
+      data.masked && msg("masked"),
+      data.assets?.some((item) => item.original) && msg("sourceHint"),
+    ]
+      .filter(Boolean)
+      .join(" ");
     image.alt = msg("previewAlt");
     image.src = URL.createObjectURL(blob(base));
     try {
@@ -53,6 +132,7 @@ async function openPreview() {
       message.textContent = msg("failed");
       return;
     }
+    pageImages(data);
     page.w = image.naturalWidth;
     page.h = image.naturalHeight;
   }
@@ -277,7 +357,8 @@ async function openPreview() {
   }
   byId("done").addEventListener("click", done);
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && event.target !== select && selected && !busy) done();
+    if (event.key === "Escape" && !byId("gallery").open && event.target !== select && selected && !busy)
+      done();
   });
   for (const key of ["left", "top", "width"]) {
     const input = byId(key);

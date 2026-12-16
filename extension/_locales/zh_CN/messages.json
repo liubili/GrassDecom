@@ -6,7 +6,7 @@
     "message": "导出 SVG"
   },
   "description": {
-    "message": "将网页元素或当前视口保存为 SVG，支持嵌入本地图片。"
+    "message": "将网页元素或当前视口保存为 SVG，自动嵌入网页图片，原图可单独下载。"
   },
   "pick": {
     "message": "选择元素"
@@ -84,10 +84,10 @@
     "message": "赞助"
   },
   "importImage": {
-    "message": "导入图片"
+    "message": "导入本地图片"
   },
   "embedImage": {
-    "message": "嵌入图片"
+    "message": "添加本地图片"
   },
   "pickFiles": {
     "message": "选择图片"
@@ -142,5 +142,35 @@
   },
   "addFailed": {
     "message": "无法打开这张图片，请换一个文件。"
+  },
+  "pageImages": {
+    "message": "网页图片"
+  },
+  "original": {
+    "message": "原图"
+  },
+  "snapshot": {
+    "message": "快照"
+  },
+  "unavailable": {
+    "message": "未读取"
+  },
+  "saveOriginal": {
+    "message": "保存原图"
+  },
+  "saveSnapshot": {
+    "message": "保存快照"
+  },
+  "close": {
+    "message": "关闭"
+  },
+  "sourceHint": {
+    "message": "原图可能包含裁剪掉的部分和拍摄信息，分享前请检查。"
+  },
+  "sourceMissing": {
+    "message": "部分图片无法读取或超过大小限制，已跳过。"
+  },
+  "exportHint": {
+    "message": "导出时自动嵌入可读取的网页图片。"
   }
 }
