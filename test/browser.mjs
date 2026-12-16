@@ -71,11 +71,12 @@ try {
     throw Error("Timed out waiting for " + fn.toString());
   };
 
-  async function action(mode, screenshot) {
+  async function action(mode, { screenshot, hideUrl, withoutGrant } = {}) {
     await page.bringToFront();
     const list = await cdp.send("Target.getTargets", { filter: [{ type: "tab" }] });
     const tab = list.targetInfos.find((t) => t.url === page.url());
-    await cdp.send("Extensions.triggerAction", { id, targetId: tab.targetId });
+    if (withoutGrant) await worker.evaluate(() => chrome.action.openPopup());
+    else await cdp.send("Extensions.triggerAction", { id, targetId: tab.targetId });
     const popup = await until(async () =>
       (await cdp.send("Target.getTargets")).targetInfos.find(
         (t) => t.url === "chrome-extension://" + id + "/popup.html",
@@ -125,13 +126,29 @@ try {
         Buffer.from((await send("Page.captureScreenshot")).data, "base64"),
       );
     }
-    if (!mode) return run;
+    // Only redact the query metadata. The actual host permission, script
+    // injection, messaging and download must still go through the browser.
+    if (hideUrl) {
+      const hidden = await run(`(() => {
+        const query = chrome.tabs.query.bind(chrome.tabs);
+        chrome.tabs.query = async (filter) => (await query(filter)).map(({ url, ...tab }) => tab);
+        return true;
+      })()`);
+      assert.equal(hidden, true);
+    }
     await run("document.getElementById('" + mode + "').click()");
+    if (withoutGrant) {
+      const message = await until(() =>
+        run('document.getElementById("view").disabled ? "" : document.getElementById("status").textContent'),
+      );
+      assert.equal(message, await run('chrome.i18n.getMessage("accessDenied")'));
+      await run("setTimeout(() => window.close(), 0)");
+    }
     await until(async () => {
       const open = (await cdp.send("Target.getTargets")).targetInfos.some(
         (t) => t.targetId === popup.targetId,
       );
-      if (open) {
+      if (open && !withoutGrant) {
         const error = await run("document.getElementById('status')?.textContent").catch(() => "");
         if (error && !/Preparing|准备/.test(error)) throw Error("Popup: " + error);
       }
@@ -188,7 +205,10 @@ try {
 
   await ready();
   const count = requests.length;
-  await action("pick", true);
+  // Opening a popup programmatically does not give the extension activeTab.
+  // Run before the first toolbar invocation so this origin has no previous grant.
+  await action("view", { withoutGrant: true });
+  await action("pick", { screenshot: true });
   const trigger = await center("#details");
   await page.mouse.move(...trigger);
   await page.keyboard.press("Escape");
@@ -270,6 +290,17 @@ try {
   assert.equal(example.svg, svg);
   await example.tab.locator("#image").screenshot({ path: resolve(out, "exported.png") });
   await example.tab.close();
+  // #1: a missing URL must not veto an otherwise accessible tab.
+  for (const mode of ["pick", "view"]) {
+    await action(mode, { hideUrl: true });
+    if (mode === "pick") {
+      await page.mouse.move(...spot);
+      await page.mouse.click(...spot);
+    }
+    const redacted = await preview();
+    assert(redacted.svg.includes("Riverside"));
+    await redacted.tab.close();
+  }
   await page.goto(site.address + "/restricted");
   await action("pick");
   await page.mouse.move(...trigger);
@@ -279,7 +310,7 @@ try {
   await strict.tab.close();
   assert.deepEqual(errors, []);
   console.log(
-    "PASS / pick, keyboard, cancel, viewport, copy payload, save, privacy, CSP, SVG, reload, single-use data",
+    "PASS / denied access, missing URL, pick, keyboard, cancel, viewport, copy payload, save, privacy, CSP, SVG, reload, single-use data",
   );
 } finally {
   if (errors.length) console.log(errors);

@@ -36,10 +36,16 @@
     "message": "Actual size"
   },
   "blocked": {
-    "message": "Open a webpage and try again."
+    "message": "Use an HTTP or HTTPS page. Browser pages and extension stores cannot be exported."
   },
   "noTab": {
-    "message": "This page is unavailable. Reload it and try again."
+    "message": "No active tab found. Return to the page and click the extension icon again."
+  },
+  "accessDenied": {
+    "message": "Cannot read this page. Check extension access for this site, then retry from the toolbar."
+  },
+  "pageChanged": {
+    "message": "The page changed or is not ready. Return to the original page and try again."
   },
   "failed": {
     "message": "Export failed. Try a smaller selection."

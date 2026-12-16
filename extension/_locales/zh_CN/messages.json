@@ -36,10 +36,16 @@
     "message": "原始大小"
   },
   "blocked": {
-    "message": "请在普通网页上使用。"
+    "message": "仅支持 HTTP 和 HTTPS 网页。浏览器内置页和扩展商店无法导出。"
   },
   "noTab": {
-    "message": "当前页面暂时无法读取，请刷新后再试。"
+    "message": "找不到当前标签页。请回到网页，重新点击扩展图标。"
+  },
+  "accessDenied": {
+    "message": "无法读取此页。请检查扩展对此网站的访问权限，再从工具栏重试。"
+  },
+  "pageChanged": {
+    "message": "页面已切换或还没准备好，请回到原网页重试。"
   },
   "failed": {
     "message": "导出失败，请试试更小的范围。"
