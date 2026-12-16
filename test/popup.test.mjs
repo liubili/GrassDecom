@@ -9,9 +9,15 @@ const source = await readFile("extension/popup.js", "utf8");
 const current = { id: 42, url: "https://example.org/" };
 const documentFrame = { frameId: 0, documentId: "first-document" };
 
-async function click({ tabs = [current], frames = [documentFrame], injectError, reply = true } = {}) {
-  const calls = { injected: [], sent: [], closed: false };
-  const buttons = ["view", "pick"].map((id) => ({
+async function click({
+  tabs = [current],
+  frames = [documentFrame],
+  injectError,
+  reply = true,
+  mode = "view",
+} = {}) {
+  const calls = { injected: [], sent: [], closed: false, queried: false, opened: [] };
+  const buttons = ["view", "pick", "import"].map((id) => ({
     id,
     addEventListener(type, action) {
       if (type === "click") this.click = action;
@@ -19,8 +25,13 @@ async function click({ tabs = [current], frames = [documentFrame], injectError, 
   }));
   const status = {};
   const chrome = {
+    runtime: { getURL: (path) => "chrome-extension://test/" + path },
     tabs: {
+      async create(options) {
+        calls.opened.push(structuredClone(options));
+      },
       async query(filter) {
+        calls.queried = true;
         assert.deepEqual(structuredClone(filter), { currentWindow: true, active: true });
         return tabs;
       },
@@ -46,8 +57,8 @@ async function click({ tabs = [current], frames = [documentFrame], injectError, 
     byId: (id) => (id === "status" ? status : buttons.find((b) => b.id === id)),
     msg: (key) => key,
   });
-  await buttons[0].click();
-  assert(buttons.every((b) => b.disabled === false));
+  await buttons.find((button) => button.id === mode).click();
+  assert(buttons.every((b) => !b.disabled));
   return { ...calls, message: status.textContent };
 }
 
@@ -117,4 +128,13 @@ test("Document changes never cause an untargeted retry", async () => {
     assert.equal(result.sent.length, 1);
     assert(!result.closed);
   }
+});
+
+test("Local import can start without querying, injecting into or messaging a website", async () => {
+  const result = await click({ mode: "import", tabs: [] });
+  assert.equal(result.queried, false);
+  assert.deepEqual(result.injected, []);
+  assert.deepEqual(result.sent, []);
+  assert.deepEqual(result.opened, [{ url: "chrome-extension://test/preview.html#import" }]);
+  assert(result.closed);
 });

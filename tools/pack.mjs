@@ -18,6 +18,7 @@ export const files = [
   "paint.js",
   "svg.js",
   "preview.html",
+  "bitmap.js",
   "preview.js",
   "icons/16.png",
   "icons/32.png",
