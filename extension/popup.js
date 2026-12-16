@@ -31,7 +31,7 @@ async function start(mode) {
     failure = "accessDenied";
     const [frame] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      files: ["svg.js", "picker.js"],
+      files: ["paint.js", "svg.js", "picker.js"],
     });
     // Never fall back to another tab or an unscoped message after a navigation.
     failure = "pageChanged";

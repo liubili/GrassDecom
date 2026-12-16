@@ -46,11 +46,14 @@
     svg: "",
     use: "x y width height",
   };
-  const split = (s) => s.split(/,(?![^(]*\))/).map((v) => v.trim());
+  const { create, expand, split, shadows } = globalThis.grassDecomPaint;
 
   function exportSvg(selected) {
-    const bounds = selected ? selected.getBoundingClientRect() : new DOMRect(0, 0, innerWidth, innerHeight);
-    if (!(bounds.width > 0 && bounds.height > 0)) throw Error("empty");
+    const selection = selected?.getBoundingClientRect();
+    if (selection && !(selection.width > 0 && selection.height > 0)) throw Error("empty");
+    const bounds = selected
+      ? expand(selection, getComputedStyle(selected))
+      : new DOMRect(0, 0, innerWidth, innerHeight);
     if (Math.max(bounds.width, bounds.height) > 16384 || bounds.width * bounds.height > 32000000)
       throw Error("large");
     const doc = document.implementation.createDocument(ns, "svg");
@@ -107,50 +110,61 @@
       add(add(defs, "clipPath", { id }), "rect", { ...r, ...radius(r, style) });
       group.setAttribute("clip-path", "url(#" + id + ")");
     }
-    // Preserve simple CSS gradients as stops, never as a style string.
-    function gradient(value, r) {
-      const match = value.match(/^linear-gradient\((.+)\)$/);
-      if (!match) return;
-      const parts = split(match[1]);
-      const dirs = { "to bottom": 180, "to right": 90, "to left": 270, "to top": 0 };
-      let angle = 180;
-      if (Object.hasOwn(dirs, parts[0])) angle = dirs[parts.shift()];
-      else if (/^-?[\d.]+deg$/.test(parts[0])) angle = px(parts.shift());
-      if (parts.length < 2 || parts.length > 24) return;
-      const stops = parts.map((part, i) => {
-        const m = part.match(/^(.+\))(?:\s+(-?[\d.]+)%\s*)?$/);
-        const c = m && color(m[1], "");
-        return c
-          ? { offset: num(m[2] != null ? px(m[2]) / 100 : i / (parts.length - 1)), "stop-color": c }
-          : null;
-      });
-      if (stops.includes(null)) return;
-      const a = (angle * Math.PI) / 180;
-      const dx = Math.sin(a),
-        dy = -Math.cos(a);
-      const span = (Math.abs(r.width * dx) + Math.abs(r.height * dy)) / 2;
-      const x = r.x + r.width / 2,
-        y = r.y + r.height / 2,
-        id = nextId();
-      const grad = add(defs, "linearGradient", {
-        id,
-        gradientUnits: "userSpaceOnUse",
-        x1: num(x - dx * span),
-        y1: num(y - dy * span),
-        x2: num(x + dx * span),
-        y2: num(y + dy * span),
-      });
-      for (const stop of stops) add(grad, "stop", stop);
-      return "url(#" + id + ")";
+    const { gradient, boxShadows, textShadow } = create({ add, defs, nextId, num, color, state });
+    // Snap painted box edges to device pixels while retaining fractional text metrics.
+    function snap(r) {
+      const scale = devicePixelRatio || 1;
+      const edge = (n) => Math.round(n * scale) / scale;
+      const x = edge(r.x),
+        y = edge(r.y);
+      return {
+        x,
+        y,
+        width: edge(r.x + r.width) - x || r.width,
+        height: edge(r.y + r.height) - y || r.height,
+      };
+    }
+    function insetBox(r, s, padding = false) {
+      const offset = (k) => px(s["border" + k + "Width"]) + (padding ? px(s["padding" + k]) : 0);
+      const l = offset("Left"),
+        t = offset("Top");
+      return {
+        x: num(r.x + l),
+        y: num(r.y + t),
+        width: num(Math.max(0, r.width - l - offset("Right"))),
+        height: num(Math.max(0, r.height - t - offset("Bottom"))),
+      };
     }
     function paint(group, r, s) {
       const corner = radius(r, s);
+      const list = shadows(s.boxShadow).reverse();
+      if (list.length) boxShadows(group, r, corner, list, false);
       const bg = color(s.backgroundColor);
       if (bg !== "none") add(group, "rect", { ...r, ...corner, fill: bg });
       if (s.backgroundImage !== "none") {
-        const fill = gradient(s.backgroundImage, r);
-        if (fill) add(group, "rect", { ...r, ...corner, fill });
-        else state.skipped = true;
+        const layers = split(s.backgroundImage);
+        const origins = split(s.backgroundOrigin);
+        const clips = split(s.backgroundClip);
+        const backgroundBox = (k) => (k === "border-box" ? r : insetBox(r, s, k === "content-box"));
+        if (!layers.length || layers.length > 16) state.skipped = true;
+        for (let i = Math.min(layers.length, 16) - 1; i >= 0; i--) {
+          if (layers[i] === "none") continue;
+          const area = backgroundBox(origins[i % origins.length]);
+          const shape = backgroundBox(clips[i % clips.length]);
+          const fill = gradient(layers[i], area);
+          if (fill) add(group, "rect", { ...shape, ...corner, fill });
+          else state.skipped = true;
+        }
+      }
+      if (list.some((v) => v?.inset)) {
+        const inner = insetBox(r, s);
+        const innerCorner = corner.rx
+          ? {
+              rx: Math.max(0, corner.rx - px(s.borderLeftWidth)),
+              ry: Math.max(0, corner.ry - px(s.borderTopWidth)),
+            }
+          : {};
+        boxShadows(group, inner, innerCorner, list, true);
       }
       const sides = ["Top", "Right", "Bottom", "Left"].map((k) => ({
         width: px(s["border" + k + "Width"]),
@@ -240,7 +254,9 @@
           textLength: r.width,
           lengthAdjust: "spacingAndGlyphs",
         });
+        if (pre) t.setAttributeNS("http://www.w3.org/XML/1998/namespace", "xml:space", "preserve");
         t.textContent = clean(value);
+        textShadow(t, r, s);
       }
       if (rects.length === 1) {
         run(raw, rects[0], 0);
@@ -282,11 +298,6 @@
         w = r.width - l - inset("Right"),
         h = r.height - t - inset("Bottom");
       if (w <= 0 || h <= 0) return;
-      const ratio = Math.min(Math.max(1, devicePixelRatio), 2, 3000 / w, 3000 / h);
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(w * ratio));
-      canvas.height = Math.max(1, Math.round(h * ratio));
-      const c = canvas.getContext("2d");
       const iw = img.naturalWidth,
         ih = img.naturalHeight;
       const scale =
@@ -297,12 +308,30 @@
             : Math.min(w / iw, h / ih, s.objectFit === "scale-down" ? 1 : Infinity);
       const width = s.objectFit === "fill" ? w : iw * scale,
         height = s.objectFit === "fill" ? h : ih * scale;
+      // Keep source detail for a downscaled logo. Rasterize just the painted crop,
+      // never the rest of a page photo or its metadata.
+      const detail = iw * ih <= 1400000 ? Math.min(iw / width, ih / height) : 1;
+      const screen = Math.min(Math.max(1, devicePixelRatio), 2, 3000 / w, 3000 / h);
+      const ratio = Math.min(Math.max(screen, detail), 3000 / w, 3000 / h);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(w * ratio));
+      canvas.height = Math.max(1, Math.round(h * ratio));
+      const c = canvas.getContext("2d");
       const [ox, oy] = s.objectPosition.split(" ");
       let href;
       try {
-        c.scale(canvas.width / w, canvas.height / h);
-        c.drawImage(img, cssLength(ox, w - width), cssLength(oy, h - height), width, height);
-        href = canvas.toDataURL("image/png");
+        const raster = () => {
+          c.imageSmoothingQuality = "high";
+          c.scale(canvas.width / w, canvas.height / h);
+          c.drawImage(img, cssLength(ox, w - width), cssLength(oy, h - height), width, height);
+          return canvas.toDataURL("image/png");
+        };
+        href = raster();
+        if (ratio > screen && (href.length > 350000 || imageBytes + href.length > 7500000)) {
+          canvas.width = Math.max(1, Math.round(w * screen));
+          canvas.height = Math.max(1, Math.round(h * screen));
+          href = raster();
+        }
       } catch {
         // Cross-origin images stay out of the file. Never fetch a replacement.
         state.skipped = true;
@@ -408,11 +437,108 @@
       if (!canvas.childElementCount) canvas.remove();
     }
 
-    function visit(element, parent, depth) {
+    // An empty, positioned decoration has no DOM box to measure. Its computed
+    // insets and content size are enough when the parent is its containing block.
+    function decoration(element, type, r, s) {
+      const style = getComputedStyle(element, type);
+      if (
+        !style ||
+        ["none", "normal"].includes(style.content) ||
+        style.display === "none" ||
+        style.visibility !== "visible" ||
+        +style.opacity === 0
+      )
+        return;
+      if (
+        style.content !== '""' ||
+        style.position !== "absolute" ||
+        s.position === "static" ||
+        style.transform !== "none" ||
+        style.maskImage !== "none"
+      ) {
+        state.skipped = true;
+        return;
+      }
+      const container = insetBox(r, s);
+      const size = (dim, a, b) => {
+        const extra = (side) => px(style["padding" + side]) + px(style["border" + side + "Width"]);
+        return px(style[dim]) + (style.boxSizing === "border-box" ? 0 : extra(a) + extra(b));
+      };
+      const width = size("width", "Left", "Right");
+      const height = size("height", "Top", "Bottom");
+      if (!width || !height) return;
+      const x =
+        container.x +
+        (style.left === "auto"
+          ? container.width - px(style.right) - width - px(style.marginRight)
+          : px(style.left) + px(style.marginLeft));
+      const y =
+        container.y +
+        (style.top === "auto"
+          ? container.height - px(style.bottom) - height - px(style.marginBottom)
+          : px(style.top) + px(style.marginTop));
+      return { style, rect: snap({ x, y, width, height }), level: px(style.zIndex) };
+    }
+
+    function childrenOf(element, group, r, s, depth, visible) {
+      let children = element.shadowRoot?.childNodes || element.childNodes;
+      if (element instanceof HTMLSlotElement) {
+        const assigned = element.assignedNodes({ flatten: true });
+        if (assigned.length) children = assigned;
+      }
+      if (children.length > 15000) throw Error("large");
+      const before = visible && decoration(element, "::before", r, s);
+      const after = visible && decoration(element, "::after", r, s);
+      const items = before ? [before] : [];
+      for (const node of children) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          if (node.data.trim()) items.push({ node, level: 0 });
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const style = getComputedStyle(node);
+          const stacked = style.position !== "static" || /flex|grid/.test(s.display);
+          items.push({ node, level: stacked ? px(style.zIndex) : 0, style });
+        }
+      }
+      if (after) items.push(after);
+      // Stable ordering preserves the DOM order for siblings on the same layer.
+      for (const item of items.sort((a, b) => a.level - b.level)) {
+        if (!item.node) {
+          const part = add(group, "g", {
+            opacity: item.style.opacity === "1" ? undefined : item.style.opacity,
+          });
+          paint(part, item.rect, item.style);
+          if (!part.childElementCount) part.remove();
+        } else if (item.node.nodeType === Node.TEXT_NODE) text(item.node, group, s);
+        else visit(item.node, group, depth + 1, item.style);
+      }
+    }
+
+    function selectMarker(element, group, r, style) {
+      // Never read an option or its label. Recreate only the browser's disclosure mark.
+      if (style.appearance !== "base-select" || !px(style.fontSize)) return;
+      const icon = getComputedStyle(element, "::picker-icon");
+      if (
+        icon.display === "none" ||
+        icon.visibility !== "visible" ||
+        icon.position !== "absolute" ||
+        !icon.content.includes("disclosure-open") ||
+        !px(icon.width)
+      )
+        return;
+      const w = px(icon.width),
+        h = w * 0.85;
+      const x = num(r.x + px(style.borderLeftWidth) + px(icon.left));
+      const y = num(r.y + px(style.borderTopWidth) + px(icon.top) + (px(icon.height) - h) / 2);
+      add(group, "path", {
+        d: "M" + x + " " + y + "h" + num(w) + "l" + num(-w / 2) + " " + num(h) + "Z",
+        fill: color(icon.color),
+      });
+    }
+
+    function visit(element, parent, depth, s = getComputedStyle(element)) {
       if (++walked > 15000 || depth > 140) throw Error("large");
       const tag = element.localName;
       if (invisible.has(tag)) return;
-      const s = getComputedStyle(element);
       if (
         s.display === "none" ||
         s.visibility !== "visible" ||
@@ -424,19 +550,21 @@
         visible = overlaps(rect);
       const clips = s.overflowX !== "visible" || s.overflowY !== "visible";
       if (!visible && clips && s.display !== "contents") return;
-      const r = box(rect);
+      const r = snap(box(rect));
       const group = add(parent, "g", s.opacity === "1" ? {} : { opacity: num(Number(s.opacity)) });
       if (visible) {
         paint(group, r, s);
-        if (s.filter !== "none" || s.maskImage !== "none" || s.transform !== "none" || s.boxShadow !== "none")
-          state.skipped = true;
+        if (s.filter !== "none" || s.maskImage !== "none" || s.transform !== "none") state.skipped = true;
       }
       if (
         sensitive.has(tag) ||
         element.isContentEditable ||
         (s.webkitTextSecurity && s.webkitTextSecurity !== "none")
       ) {
-        if (visible) state.masked = true;
+        if (visible) {
+          state.masked = true;
+          if (tag === "select") selectMarker(element, group, r, s);
+        }
       } else if (media.has(tag)) {
         if (visible) state.skipped = true;
       } else if (element instanceof SVGSVGElement) {
@@ -444,16 +572,10 @@
       } else if (element instanceof HTMLImageElement) {
         if (visible) picture(element, group, r, s);
       } else {
-        if (visible && clips) clip(group, r, s);
-        let children = element.shadowRoot?.childNodes || element.childNodes;
-        if (element instanceof HTMLSlotElement) {
-          const assigned = element.assignedNodes({ flatten: true });
-          if (assigned.length) children = assigned;
-        }
-        for (const child of children) {
-          if (child.nodeType === Node.TEXT_NODE) text(child, group, s);
-          else if (child.nodeType === Node.ELEMENT_NODE) visit(child, group, depth + 1);
-        }
+        const content = visible && clips ? add(group, "g") : group;
+        if (content !== group) clip(content, insetBox(r, s), s);
+        childrenOf(element, content, r, s, depth, visible);
+        if (content !== group && !content.childElementCount) content.remove();
       }
       if (!group.childElementCount) group.remove();
     }

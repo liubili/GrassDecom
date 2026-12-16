@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 liubili
 // SPDX-License-Identifier: GPL-3.0-only
+import { checkRendering } from "./rendering.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -10,6 +11,7 @@ const folder = resolve(process.argv[2] || "extension");
 const out = resolve(process.env.GD_OUT || ".test/results");
 await mkdir(out, { recursive: true });
 const fixture = await readFile("test/fixture.html");
+const paint = await readFile("test/paint.html");
 const icon = await readFile("extension/icons/mark.svg");
 const requests = [];
 const listen = async (serve) => {
@@ -26,7 +28,7 @@ const site = await listen((req, res) => {
       "Content-Security-Policy",
       "default-src 'self'; script-src 'none'; style-src 'unsafe-inline'; img-src 'self'",
     );
-  res.end(svg ? icon : fixture);
+  res.end(svg ? icon : req.url === "/paint" ? paint : fixture);
 });
 const other = await listen((req, res) => {
   requests.push("external");
@@ -308,6 +310,7 @@ try {
   const strict = await preview();
   assert(strict.svg.includes("查看明细"));
   await strict.tab.close();
+  await checkRendering({ page, action, preview, url: site.address + "/paint" });
   assert.deepEqual(errors, []);
   console.log(
     "PASS / denied access, missing URL, pick, keyboard, cancel, viewport, copy payload, save, privacy, CSP, SVG, reload, single-use data",
