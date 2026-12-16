@@ -1,0 +1,23 @@
+name: 功能建议 / Feature request
+description: 说说想用 GrassDecom 完成什么。Describe a task you want to do.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 使用场景 / Use case
+      description: 现在怎么做，卡在哪一步？What do you do today and where do you get stuck?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 期望效果 / Expected outcome
+      description: 怎样算解决了这个问题？What would success look like?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 示例或替代方案 / Example or workaround
+      description: 请移除个人数据。Remove private information before sharing.

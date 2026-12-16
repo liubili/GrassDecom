@@ -2,7 +2,7 @@
 
 Export a web element or the current viewport as SVG in Chrome or Edge.
 
-[Download](https://github.com/liubili/GrassDecom/releases/latest/download/GrassDecom-0.1.0.zip) · [Issues](https://github.com/liubili/GrassDecom/issues) · [Sponsor](https://ifdian.net/a/liu_bili_Grass) · [中文](../README.md)
+[Download](https://github.com/liubili/GrassDecom/releases/latest/download/GrassDecom-0.1.0.zip) · [Issues](https://github.com/liubili/GrassDecom/issues/new/choose) · [Sponsor](https://ifdian.net/a/liu_bili_Grass) · [中文](../README.md)
 
 ![SVG preview](preview-en.png)
 
@@ -18,4 +18,4 @@ Use ↑ and ↓ to change the selection, Enter to confirm and Esc to cancel.
 
 Conversion runs locally. Complex effects, cross-origin images and some fonts may differ. After Effects and Blender exports are in development.
 
-[Privacy](../PRIVACY.md) · [GPL-3.0-only](../LICENSE)
+[Contribute](../CONTRIBUTING.md#english) · [Security](../SECURITY.md) · [Privacy](../PRIVACY.md) · [GPL-3.0-only](../LICENSE)
