@@ -40,7 +40,22 @@
       });
   }
 
-  function expand(rect, style) {
+  function dropShadows(value) {
+    if (!value || value === "none") return [];
+    const parts = split(value, " ");
+    if (!parts.length || parts.length > 4) return null;
+    const result = [];
+    for (const part of parts) {
+      const match = /^drop-shadow\((.+)\)$/.exec(part);
+      if (!match) return null;
+      const [shadow] = shadows(match[1]);
+      if (!shadow || shadow.blur > 128) return null;
+      if (!/^rgba\(.+, 0\)$/.test(shadow.fill)) result.push(shadow);
+    }
+    return result;
+  }
+
+  function expand(rect, style, filters = dropShadows(style.filter)) {
     let l = 0,
       t = 0,
       r = 0,
@@ -52,6 +67,14 @@
       t = Math.max(t, Math.ceil(reach - shadow.y));
       r = Math.max(r, Math.ceil(reach + shadow.x));
       b = Math.max(b, Math.ceil(reach + shadow.y));
+    }
+    // Each drop-shadow consumes the previous result, including its shadows.
+    // Its blur value is already a standard deviation, unlike box-shadow.
+    for (const { x, y, blur } of filters || []) {
+      l += Math.max(0, Math.ceil(3 * blur - x));
+      t += Math.max(0, Math.ceil(3 * blur - y));
+      r += Math.max(0, Math.ceil(3 * blur + x));
+      b += Math.max(0, Math.ceil(3 * blur + y));
     }
     return new DOMRect(rect.x - l, rect.y - t, rect.width + l + r, rect.height + t + b);
   }
@@ -285,6 +308,40 @@
       }
     }
 
+    function dropShadow(group, r, style) {
+      if (!group.childElementCount || style.filter === "none") return;
+      const list = dropShadows(style.filter);
+      if (!list) {
+        state.skipped = true;
+        return;
+      }
+      if (!list.length) return;
+      const area = expand(r, style, list);
+      if (area.width * area.height > 40000000 || Math.max(area.width, area.height) > 16384) {
+        state.skipped = true;
+        return;
+      }
+      const id = nextId();
+      const filter = add(defs, "filter", {
+        id,
+        filterUnits: "userSpaceOnUse",
+        "color-interpolation-filters": "sRGB",
+        x: num(area.x),
+        y: num(area.y),
+        width: num(area.width),
+        height: num(area.height),
+      });
+      for (const s of list) {
+        add(filter, "feDropShadow", {
+          dx: s.x,
+          dy: s.y,
+          stdDeviation: s.blur,
+          "flood-color": color(s.fill),
+        });
+      }
+      group.setAttribute("filter", "url(#" + id + ")");
+    }
+
     function textShadow(node, r, style) {
       if (style.textShadow === "none") return;
       const list = shadows(style.textShadow)
@@ -322,7 +379,7 @@
       add(merge, "feMergeNode", { in: "SourceGraphic" });
       node.setAttribute("filter", "url(#" + id + ")");
     }
-    return { gradient, boxShadows, textShadow };
+    return { gradient, boxShadows, textShadow, dropShadow };
   }
 
   globalThis.grassDecomPaint = { create, expand, split, shadows };
