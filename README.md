@@ -1,5 +1,11 @@
 # GrassDecom
 
+[![GitHub Stars](https://img.shields.io/github/stars/liubili/GrassDecom?style=flat&logo=github&label=Stars&color=edae32)](https://github.com/liubili/GrassDecom/stargazers)
+[![JavaScript](https://img.shields.io/github/languages/top/liubili/GrassDecom?logo=javascript&color=f1e05a)](https://github.com/liubili/GrassDecom/tree/main/extension)
+[![Release](https://img.shields.io/github/v/release/liubili/GrassDecom?logo=github&label=Release&color=09745d&sort=semver)](https://github.com/liubili/GrassDecom/releases/latest)
+[![CI](https://github.com/liubili/GrassDecom/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/liubili/GrassDecom/actions/workflows/ci.yml)
+[![GPL-3.0-only](https://img.shields.io/github/license/liubili/GrassDecom?label=License&color=2563af)](LICENSE)
+
 把网页元素或当前视口导出为 SVG。支持 Chrome 和 Edge。
 
 [下载](https://github.com/liubili/GrassDecom/releases/latest) · [反馈](https://github.com/liubili/GrassDecom/issues/new/choose) · [爱发电](https://ifdian.net/a/liu_bili_Grass) · [English](docs/README.en.md)
@@ -23,3 +29,5 @@
 转换在本机完成。复杂特效、跨域图片和部分字体可能有差异。AE 和 Blender 导出还在开发中。
 
 [参与开发](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [隐私](PRIVACY.md) · [GPL-3.0-only](LICENSE)
+
+[![GrassDecom 每日新增 Star 趋势](docs/star-history.svg)](https://www.star-history.com/#liubili/GrassDecom&Date)

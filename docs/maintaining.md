@@ -19,3 +19,5 @@
 2. 从检查通过的 `main` 提交构建。执行[贡献指南](../CONTRIBUTING.md)中的命令，把 ZIP 解压到空目录，再用 `npm run test:browser -- <解压目录>` 测试实际交付文件。确认清单位于压缩包根目录。
 3. 给这个提交打 `vX.Y.Z` 标签。GitHub Release 附上 `GrassDecom-X.Y.Z.zip` 和 `SHA256SUMS.txt`，说明用户能看到的变化、关联 Issue 和升级步骤。
 4. 从公开下载地址取回 ZIP 校验 SHA-256，验证 README 下载链接。商店单独提交同一安装包，确认审核结果后再更新商店状态。
+
+README 的徽章由 GitHub 和 Shields.io 提供。发布前在仓库根目录运行 `node tools/star-history.mjs`，将生成的 `docs/star-history.svg` 随发布 PR 提交。图中显示最近 90 天内每日新增的 Star，点击可查看最新趋势。
