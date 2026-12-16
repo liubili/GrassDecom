@@ -6,7 +6,7 @@
     "message": "导出 SVG"
   },
   "description": {
-    "message": "选取网页元素或当前可见区域，保存为 SVG。"
+    "message": "将网页元素或当前视口保存为 SVG，支持嵌入本地图片。"
   },
   "pick": {
     "message": "选择元素"
@@ -82,5 +82,65 @@
   },
   "support": {
     "message": "赞助"
+  },
+  "importImage": {
+    "message": "导入图片"
+  },
+  "embedImage": {
+    "message": "嵌入图片"
+  },
+  "pickFiles": {
+    "message": "选择图片"
+  },
+  "blankTitle": {
+    "message": "把图片嵌入 SVG"
+  },
+  "dropHint": {
+    "message": "拖入 PNG、JPEG、WebP 或 GIF，每张最多 6 MiB。"
+  },
+  "embedHint": {
+    "message": "原图和拍摄信息会一并嵌入，分享前请检查。"
+  },
+  "invalidImage": {
+    "message": "请选择有效的 PNG、JPEG、WebP 或 GIF 文件。"
+  },
+  "fileLarge": {
+    "message": "每张图最多 6 MiB、3200 万像素，单边不超过 16384 像素。"
+  },
+  "batchLarge": {
+    "message": "已超出这份 SVG 的容量，请移除部分图片或选择小一点的文件。"
+  },
+  "layers": {
+    "message": "图片图层"
+  },
+  "layer": {
+    "message": "图片"
+  },
+  "moveHint": {
+    "message": "拖动或按方向键移动。Shift + 方向键移动 10 像素。"
+  },
+  "widthLabel": {
+    "message": "宽度"
+  },
+  "center": {
+    "message": "居中"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "done": {
+    "message": "完成"
+  },
+  "moved": {
+    "message": "已移动图片。"
+  },
+  "removed": {
+    "message": "已移除图片。"
+  },
+  "emptyAlt": {
+    "message": "透明 SVG 画布"
+  },
+  "addFailed": {
+    "message": "无法打开这张图片，请换一个文件。"
   }
 }

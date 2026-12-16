@@ -55,3 +55,11 @@ async function start(mode) {
 }
 byId("pick").addEventListener("click", () => start("pick"));
 byId("view").addEventListener("click", () => start("view"));
+byId("import").addEventListener("click", async () => {
+  try {
+    await chrome.tabs.create({ url: chrome.runtime.getURL("preview.html#import") });
+    window.close();
+  } catch {
+    byId("status").textContent = msg("failed");
+  }
+});

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 liubili
 // SPDX-License-Identifier: GPL-3.0-only
+import { checkImages } from "./images.mjs";
 import { checkRendering } from "./rendering.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -41,7 +42,7 @@ let browser;
 try {
   browser = await chromium.launchPersistentContext("", {
     executablePath: process.env.GD_CHROME,
-    channel: "chromium",
+    channel: /msedge(?:\.exe)?$/i.test(process.env.GD_CHROME || "") ? "msedge" : "chromium",
     headless: true,
     locale,
     viewport: { width: 1280, height: 800 },
@@ -75,6 +76,7 @@ try {
 
   async function action(mode, { screenshot, hideUrl, withoutGrant } = {}) {
     await page.bringToFront();
+    await page.waitForFunction(() => document.visibilityState === "visible" && document.hasFocus());
     const list = await cdp.send("Target.getTargets", { filter: [{ type: "tab" }] });
     const tab = list.targetInfos.find((t) => t.url === page.url());
     if (withoutGrant) await worker.evaluate(() => chrome.action.openPopup());
@@ -311,6 +313,7 @@ try {
   assert(strict.svg.includes("查看明细"));
   await strict.tab.close();
   await checkRendering({ page, action, preview, url: site.address + "/paint" });
+  await checkImages({ page, action, preview, until, browser, id, out, requests });
   assert.deepEqual(errors, []);
   console.log(
     "PASS / denied access, missing URL, pick, keyboard, cancel, viewport, copy payload, save, privacy, CSP, SVG, reload, single-use data",

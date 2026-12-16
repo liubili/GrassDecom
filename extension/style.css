@@ -104,6 +104,7 @@ button svg {
   stroke-linecap: round;
 }
 .brand {
+  margin: 0;
   font-size: 17px;
   font-weight: 680;
   display: flex;
@@ -140,6 +141,7 @@ button svg {
 }
 .preview {
   height: 100vh;
+  min-height: 380px;
   display: flex;
   flex-direction: column;
 }
@@ -173,19 +175,22 @@ button svg {
   background: var(--over);
 }
 #canvas {
-  min-height: 0;
+  container-type: size;
+  min-height: 180px;
   flex: 1;
   display: flex;
   overflow: auto;
   padding: 36px;
   background: radial-gradient(var(--dot) 0.85px, transparent 1px) 0 0 / 16px 16px var(--mat);
 }
-#image,
+#board,
+#empty,
 #message {
   margin: auto;
   flex: none;
 }
-#image {
+#board {
+  position: relative;
   background-color: white;
   background-image: repeating-conic-gradient(#f2f4f3 0 25%, white 0 50%);
   background-size: 18px 18px;
@@ -193,12 +198,129 @@ button svg {
     0 8px 34px #001d170d,
     0 0 0 1px #142e2a18;
 }
+#image {
+  display: block;
+}
 #image:not(.actual) {
-  max-width: 100%;
-  max-height: 100%;
+  max-width: 100cqw;
+  max-height: 100cqh;
   width: auto;
   height: auto;
   object-fit: contain;
+}
+#canvas.dropping {
+  outline: 3px dashed var(--accent);
+  outline-offset: -10px;
+  background-color: var(--over);
+}
+#empty {
+  text-align: center;
+  background: var(--bg);
+  border: 1px dashed var(--stroke);
+  border-radius: 18px;
+  padding: clamp(18px, 6cqh, 44px) 24px;
+  width: min(100%, 500px);
+}
+#empty svg {
+  width: 72px;
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+#empty svg rect:first-child {
+  fill: var(--over);
+}
+#empty h2 {
+  font-size: 21px;
+  margin: 14px 0 6px;
+}
+#hint {
+  margin: 0 0 22px;
+  color: var(--note);
+}
+#controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--stroke);
+  font-size: 13px;
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.field label {
+  white-space: nowrap;
+}
+.field input,
+.field select {
+  width: 80px;
+  min-height: 34px;
+  padding: 4px 6px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+}
+.field select {
+  width: 62px;
+}
+#controls button {
+  min-height: 34px;
+  padding: 5px 12px;
+}
+#moveHint,
+#height {
+  color: var(--note);
+}
+#height {
+  min-width: 64px;
+  font-variant-numeric: tabular-nums;
+}
+#moveHint {
+  margin-left: auto;
+  text-wrap: balance;
+}
+#board .layer {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  transform: none;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#board .layer:active {
+  cursor: grabbing;
+}
+.layer img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.layer[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.layer:focus-visible {
+  outline: 3px dashed var(--accent);
+  outline-offset: 1px;
 }
 footer.bar {
   border-top: 1px solid var(--stroke);
@@ -212,9 +334,13 @@ footer.bar {
   max-width: 70ch;
 }
 @media (max-width: 650px) {
+  #controls,
   .bar {
     padding: 12px;
     gap: 10px;
+  }
+  #moveHint {
+    margin-left: 0;
   }
   #size {
     margin-left: auto;
@@ -236,10 +362,38 @@ footer.bar {
     width: 100%;
   }
 }
+@media (max-width: 500px) {
+  #controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .field input,
+  .field select {
+    width: 100%;
+    min-width: 0;
+  }
+  .field:has(#width),
+  #moveHint {
+    grid-column: 1 / -1;
+  }
+  #width {
+    max-width: 120px;
+  }
+  #controls button {
+    padding-inline: 5px;
+  }
+  #moveHint {
+    text-wrap: pretty;
+  }
+}
 @media (pointer: coarse) {
   button,
   .popup button,
   .actions button,
+  #controls button,
+  .field select,
+  .field input,
   a {
     min-height: 44px;
   }

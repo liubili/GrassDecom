@@ -7,14 +7,24 @@
     <link rel="icon" href="icons/48.png" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="common.js"></script>
+    <script defer src="bitmap.js"></script>
     <script defer src="preview.js"></script>
   </head>
   <body class="preview">
     <header class="bar">
-      <div class="brand"><img alt="" src="icons/48.png" width="28" height="28" />GrassDecom</div>
+      <h1 class="brand"><img alt="" src="icons/48.png" width="28" height="28" />GrassDecom</h1>
       <span id="size"></span>
       <div class="actions">
         <button type="button" id="zoom" data-msg="actual" disabled></button>
+        <button type="button" id="layers" hidden aria-controls="controls" data-msg="layers"></button>
+        <button type="button" id="add" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8M16 6h6m-3-3v6" />
+            <circle cx="8" cy="9" r="1.5" />
+            <path d="m4 17 4-4 3 3 4-5 5 6" />
+          </svg>
+          <span data-msg="embedImage"></span>
+        </button>
         <button type="button" id="copy" data-msg="copy" disabled></button>
         <button type="button" id="save" class="primary" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg>
@@ -22,8 +32,51 @@
         </button>
       </div>
     </header>
+    <input id="files" type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif" />
+    <div id="controls" hidden>
+      <div class="field">
+        <label for="layer" data-msg="layer"></label>
+        <select id="layer"></select>
+      </div>
+      <div class="field">
+        <label for="left">X</label>
+        <input id="left" type="number" step="1" min="0" />
+      </div>
+      <div class="field">
+        <label for="top">Y</label>
+        <input id="top" type="number" step="1" min="0" />
+      </div>
+      <div class="field">
+        <label for="width" data-msg="widthLabel"></label>
+        <input id="width" type="number" min="1" step="1" />
+        <span id="height"></span>
+      </div>
+      <button id="center" type="button" data-msg="center"></button>
+      <button id="remove" type="button" data-msg="remove"></button>
+      <button id="done" type="button" data-msg="done" class="primary"></button>
+      <span id="moveHint" data-msg="moveHint"></span>
+    </div>
     <main id="canvas">
-      <img id="image" hidden alt="" />
+      <div id="board" hidden>
+        <img id="image" alt="" draggable="false" />
+      </div>
+      <div id="empty" hidden>
+        <svg viewBox="0 0 72 60" aria-hidden="true">
+          <rect x="7" y="12" width="46" height="34" rx="6" transform="rotate(-12 30 29)" />
+          <rect x="17" y="16" width="47" height="36" rx="6" />
+          <circle cx="30" cy="27" r="4" />
+          <path d="m18 45 13-10 7 5 10-12 15 15" />
+        </svg>
+        <h2 data-msg="blankTitle"></h2>
+        <p id="hint" data-msg="dropHint"></p>
+        <button
+          id="choose"
+          class="primary"
+          type="button"
+          data-msg="pickFiles"
+          aria-describedby="hint"
+        ></button>
+      </div>
       <p id="message" role="status" data-msg="starting"></p>
     </main>
     <footer class="bar">

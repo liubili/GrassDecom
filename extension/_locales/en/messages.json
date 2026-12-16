@@ -6,7 +6,7 @@
     "message": "Export SVG"
   },
   "description": {
-    "message": "Select an element or the visible page and save it as SVG."
+    "message": "Save a web element or the current viewport as SVG and embed local images."
   },
   "pick": {
     "message": "Select an element"
@@ -82,5 +82,65 @@
   },
   "support": {
     "message": "Sponsor"
+  },
+  "importImage": {
+    "message": "Import images"
+  },
+  "embedImage": {
+    "message": "Add images"
+  },
+  "pickFiles": {
+    "message": "Choose images"
+  },
+  "blankTitle": {
+    "message": "Embed images in an SVG"
+  },
+  "dropHint": {
+    "message": "Drop PNG, JPEG, WebP or GIF files here. Up to 6 MiB each."
+  },
+  "embedHint": {
+    "message": "The SVG includes the original files and any photo metadata. Check before sharing."
+  },
+  "invalidImage": {
+    "message": "Choose a valid PNG, JPEG, WebP or GIF file."
+  },
+  "fileLarge": {
+    "message": "Each image must be at most 6 MiB, 32 MP and 16,384 px per side."
+  },
+  "batchLarge": {
+    "message": "This SVG is full. Remove a layer or choose a smaller file."
+  },
+  "layers": {
+    "message": "Images"
+  },
+  "layer": {
+    "message": "Image"
+  },
+  "moveHint": {
+    "message": "Drag or use the arrow keys to move. Shift moves 10 px."
+  },
+  "widthLabel": {
+    "message": "Width"
+  },
+  "center": {
+    "message": "Center"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "done": {
+    "message": "Done"
+  },
+  "moved": {
+    "message": "Image moved."
+  },
+  "removed": {
+    "message": "Image removed."
+  },
+  "emptyAlt": {
+    "message": "Transparent SVG canvas"
+  },
+  "addFailed": {
+    "message": "Couldn’t open the image. Pick a different file."
   }
 }
