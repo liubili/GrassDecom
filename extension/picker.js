@@ -138,6 +138,9 @@
   function start(request, sender, reply) {
     if (sender.id !== chrome.runtime.id || sender.url !== chrome.runtime.getURL("popup.html")) return;
     if (!["pick", "view"].includes(request.mode)) return;
+    // Validate the actual document even when the popup could not see its URL.
+    if (!/^https?:$/.test(location.protocol)) return reply("blocked");
+    if (document.hidden) return reply(false);
     stop();
     reply(true);
     if (request.mode === "pick") pick();
