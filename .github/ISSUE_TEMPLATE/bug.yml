@@ -1,0 +1,44 @@
+name: 报告问题 / Bug report
+description: 选取、预览或导出的结果不符合预期。Report a reproducible problem.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先搜索已有问题。这里的内容会公开，请去掉账号、令牌和私人网址。
+        Search existing issues first. Redact personal data, tokens and private URLs.
+        [私下报告安全漏洞 / Report a vulnerability privately](https://github.com/liubili/GrassDecom/security/advisories/new)
+  - type: input
+    id: version
+    attributes:
+      label: 扩展版本和安装方式 / Extension version and source
+      placeholder: "0.1.0 · GitHub Release"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 浏览器版本和系统 / Browser version and OS
+      placeholder: "Chrome 159 · Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 可附最小 HTML 示例或公开测试页。A minimal HTML example or public test page helps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果 / Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果和提示原文 / Actual result and exact message
+      description: 分享截图或 SVG 前请先检查其中的文字、图片和链接。Check attachments for private content.
+    validations:
+      required: true

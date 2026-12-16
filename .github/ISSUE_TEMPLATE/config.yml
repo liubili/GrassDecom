@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 私下报告安全漏洞 / Report a vulnerability privately
+    url: https://github.com/liubili/GrassDecom/security/advisories/new
+    about: 请勿在公开 Issue 中附上敏感信息。Keep sensitive details out of public issues.
