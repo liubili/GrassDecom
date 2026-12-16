@@ -45,10 +45,11 @@
     symbol: "",
     svg: "",
     use: "x y width height",
+    image: "",
   };
   const { create, expand, split, shadows } = globalThis.grassDecomPaint;
 
-  function exportSvg(selected) {
+  async function exportSvg(selected, signal) {
     const selection = selected?.getBoundingClientRect();
     if (selection && !(selection.width > 0 && selection.height > 0)) throw Error("empty");
     const bounds = selected
@@ -62,17 +63,27 @@
     let count = 0,
       walked = 0,
       chars = 0,
-      imageBytes = 0,
       names = 0,
       geometry = 0;
     const nextId = () => "gd" + ++names;
+    let visibleArea = bounds;
     const overlaps = (r) =>
-      r.right > bounds.left &&
-      r.bottom > bounds.top &&
-      r.left < bounds.right &&
-      r.top < bounds.bottom &&
+      r.right > visibleArea.left &&
+      r.bottom > visibleArea.top &&
+      r.left < visibleArea.right &&
+      r.top < visibleArea.bottom &&
       r.width > 0 &&
       r.height > 0;
+    function intersectArea(r) {
+      const left = bounds.left + r.x,
+        top = bounds.top + r.y;
+      return {
+        left: Math.max(visibleArea.left, left),
+        top: Math.max(visibleArea.top, top),
+        right: Math.min(visibleArea.right, left + r.width),
+        bottom: Math.min(visibleArea.bottom, top + r.height),
+      };
+    }
     const box = (r) => ({
       x: num(r.left - bounds.left),
       y: num(r.top - bounds.top),
@@ -110,6 +121,7 @@
       add(add(defs, "clipPath", { id }), "rect", { ...r, ...radius(r, style) });
       group.setAttribute("clip-path", "url(#" + id + ")");
     }
+    const pictures = globalThis.grassDecomImages.create({ add, clip, defs, nextId, num, state });
     const { gradient, boxShadows, textShadow, dropShadow } = create({ add, defs, nextId, num, color, state });
     // Snap painted box edges to device pixels while retaining fractional text metrics.
     function snap(r) {
@@ -135,14 +147,14 @@
         height: num(Math.max(0, r.height - t - offset("Bottom"))),
       };
     }
-    function paint(group, r, s) {
+    function paint(group, r, s, includeImages = true) {
       const corner = radius(r, s);
       const list = shadows(s.boxShadow).reverse();
       if (list.length) boxShadows(group, r, corner, list, false);
       const bg = color(s.backgroundColor);
       if (bg !== "none") add(group, "rect", { ...r, ...corner, fill: bg });
       if (s.backgroundImage !== "none") {
-        const layers = split(s.backgroundImage);
+        const layers = split(s.backgroundImage, ",", 9_000_000);
         const origins = split(s.backgroundOrigin);
         const clips = split(s.backgroundClip);
         const backgroundBox = (k) => (k === "border-box" ? r : insetBox(r, s, k === "content-box"));
@@ -151,6 +163,10 @@
           if (layers[i] === "none") continue;
           const area = backgroundBox(origins[i % origins.length]);
           const shape = backgroundBox(clips[i % clips.length]);
+          if (layers[i].startsWith("url(")) {
+            if (includeImages) pictures.background(group, layers[i], area, shape, s, i);
+            continue;
+          }
           const fill = gradient(layers[i], area);
           if (fill) add(group, "rect", { ...shape, ...corner, fill });
           else state.skipped = true;
@@ -288,67 +304,17 @@
       flush();
     }
     function picture(img, group, r, s) {
-      if (!img.complete || !img.naturalWidth || !img.naturalHeight) {
-        state.skipped = true;
-        return;
-      }
-      const inset = (k) => px(s["padding" + k]) + px(s["border" + k + "Width"]);
-      const l = inset("Left"),
-        t = inset("Top"),
-        w = r.width - l - inset("Right"),
-        h = r.height - t - inset("Bottom");
-      if (w <= 0 || h <= 0) return;
-      const iw = img.naturalWidth,
-        ih = img.naturalHeight;
-      const scale =
-        s.objectFit === "cover"
-          ? Math.max(w / iw, h / ih)
-          : s.objectFit === "none"
-            ? 1
-            : Math.min(w / iw, h / ih, s.objectFit === "scale-down" ? 1 : Infinity);
-      const width = s.objectFit === "fill" ? w : iw * scale,
-        height = s.objectFit === "fill" ? h : ih * scale;
-      // Keep source detail for a downscaled logo. Rasterize just the painted crop,
-      // never the rest of a page photo or its metadata.
-      const detail = iw * ih <= 1400000 ? Math.min(iw / width, ih / height) : 1;
-      const screen = Math.min(Math.max(1, devicePixelRatio), 2, 3000 / w, 3000 / h);
-      const ratio = Math.min(Math.max(screen, detail), 3000 / w, 3000 / h);
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(w * ratio));
-      canvas.height = Math.max(1, Math.round(h * ratio));
-      const c = canvas.getContext("2d");
-      const [ox, oy] = s.objectPosition.split(" ");
-      let href;
-      try {
-        const raster = () => {
-          c.imageSmoothingQuality = "high";
-          c.scale(canvas.width / w, canvas.height / h);
-          c.drawImage(img, cssLength(ox, w - width), cssLength(oy, h - height), width, height);
-          return canvas.toDataURL("image/png");
-        };
-        href = raster();
-        if (ratio > screen && (href.length > 350000 || imageBytes + href.length > 7500000)) {
-          canvas.width = Math.max(1, Math.round(w * screen));
-          canvas.height = Math.max(1, Math.round(h * screen));
-          href = raster();
-        }
-      } catch {
-        // Cross-origin images stay out of the file. Never fetch a replacement.
-        state.skipped = true;
-        return;
-      }
-      imageBytes += href.length;
-      if (imageBytes > 9000000) throw Error("large");
+      const area = insetBox(r, s, true);
+      if (!area.width || !area.height) return;
       const frame = add(group, "g");
       clip(frame, r, s);
-      add(frame, "image", {
-        x: num(r.x + l),
-        y: num(r.y + t),
-        width: num(w),
-        height: num(h),
-        preserveAspectRatio: "none",
-        href,
-      });
+      if (area.width === r.width && area.height === r.height) {
+        pictures.picture(img, frame, area, s);
+      } else {
+        const content = add(frame, "g");
+        clip(content, area, { borderTopLeftRadius: "0px" });
+        pictures.picture(img, content, area, s);
+      }
     }
 
     function icon(source, group, r) {
@@ -377,13 +343,17 @@
           return;
         }
         const s = getComputedStyle(node);
-        if (s.display === "none" || s.visibility === "hidden") return;
+        if (s.display === "none" || s.visibility !== "visible" || +s.opacity === 0) return;
         const matrix = node.getAttribute("transform");
         const transform =
           matrix && /^(?:\s*(?:matrix|translate|scale|rotate|skewX|skewY)\([-+\d.eE,\s]+\)\s*)+$/.test(matrix)
             ? matrix
             : undefined;
         const common = { transform, opacity: s.opacity === "1" ? undefined : num(px(s.opacity)) };
+        if (tag === "image") {
+          if (overlaps(node.getBoundingClientRect())) pictures.svgImage(node, to, common);
+          return;
+        }
         if (tag === "use") {
           const ref = node.href?.baseVal;
           const target = ref?.startsWith("#") && node.getRootNode().getElementById(ref.slice(1));
@@ -433,7 +403,10 @@
       const v =
         vp.width > 0 && vp.height > 0 ? [vp.x, vp.y, vp.width, vp.height].map(num).join(" ") : undefined;
       const canvas = add(group, "svg", { ...r, viewBox: v });
+      const outer = visibleArea;
+      visibleArea = intersectArea(r);
       for (const n of source.children) shape(n, canvas, 0);
+      visibleArea = outer;
       if (!canvas.childElementCount) canvas.remove();
     }
 
@@ -579,15 +552,13 @@
       if (!visible && clips && s.display !== "contents") return;
       const r = snap(box(rect));
       const group = add(parent, "g", s.opacity === "1" ? {} : { opacity: num(Number(s.opacity)) });
+      const protectedContent =
+        element.isContentEditable || (s.webkitTextSecurity && s.webkitTextSecurity !== "none");
       if (visible) {
-        paint(group, r, s);
+        paint(group, r, s, !protectedContent && (!sensitive.has(tag) || tag === "select"));
         if (s.maskImage !== "none" || !translation(s)) state.skipped = true;
       }
-      if (
-        sensitive.has(tag) ||
-        element.isContentEditable ||
-        (s.webkitTextSecurity && s.webkitTextSecurity !== "none")
-      ) {
+      if (sensitive.has(tag) || protectedContent) {
         if (visible) {
           state.masked = true;
           if (tag === "select") selectMarker(element, group, r, s);
@@ -600,8 +571,14 @@
         if (visible) picture(element, group, r, s);
       } else {
         const content = visible && clips ? add(group, "g") : group;
-        if (content !== group) clip(content, insetBox(r, s), s);
+        const outer = visibleArea;
+        if (content !== group) {
+          const inner = insetBox(r, s);
+          clip(content, inner, s);
+          visibleArea = intersectArea(inner);
+        }
         childrenOf(element, content, r, s, depth, visible);
+        visibleArea = outer;
         if (content !== group && !content.childElementCount) content.remove();
       }
       if (!group.childElementCount) group.remove();
@@ -624,6 +601,7 @@
       });
     }
     visit(selected || document.documentElement, page, 0);
+    await pictures.finish(signal);
     if (!page.childElementCount) throw Error("empty");
     if (!defs.childElementCount) defs.remove();
     const svg = new XMLSerializer().serializeToString(root);

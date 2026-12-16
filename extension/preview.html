@@ -17,6 +17,7 @@
       <div class="actions">
         <button type="button" id="zoom" data-msg="actual" disabled></button>
         <button type="button" id="layers" hidden aria-controls="controls" data-msg="layers"></button>
+        <button type="button" id="sources" hidden aria-haspopup="dialog" aria-controls="gallery"></button>
         <button type="button" id="add" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M20 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8M16 6h6m-3-3v6" />
@@ -79,6 +80,18 @@
       </div>
       <p id="message" role="status" data-msg="starting"></p>
     </main>
+    <dialog id="gallery" aria-labelledby="galleryTitle" closedby="any">
+      <header>
+        <h1 id="galleryTitle" data-msg="pageImages"></h1>
+        <form method="dialog">
+          <button type="submit" autofocus data-msg="close"></button>
+        </form>
+      </header>
+      <p id="sourceStatus"></p>
+      <ul id="sourceList"></ul>
+      <p id="sourceHint" data-msg="sourceHint" hidden></p>
+      <p id="sourceMissing" data-msg="sourceMissing" hidden></p>
+    </dialog>
     <footer class="bar">
       <span id="note" role="status"></span>
       <a target="_blank" rel="noreferrer" href="https://github.com/liubili/GrassDecom/blob/main/LICENSE"

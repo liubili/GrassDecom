@@ -15,14 +15,18 @@
     session = null;
   }
 
-  function select(node) {
+  async function select(node) {
     stop();
+    const task = (session = new AbortController());
+    window.addEventListener("pagehide", stop, { signal: task.signal });
     let result;
     try {
-      result = globalThis.grassDecomSvg(node);
+      result = await globalThis.grassDecomSvg(node, task.signal);
     } catch (e) {
       result = { error: ["large", "empty"].includes(e.message) ? e.message : "failed" };
     }
+    if (task.signal.aborted) return;
+    stop();
     chrome.runtime
       .sendMessage({ type: "preview", result })
       .then((ok) => {

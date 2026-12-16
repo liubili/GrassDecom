@@ -6,7 +6,7 @@
 [![CI](https://github.com/liubili/GrassDecom/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/liubili/GrassDecom/actions/workflows/ci.yml)
 [![GPL-3.0-only](https://img.shields.io/github/license/liubili/GrassDecom?label=License&color=2563af)](../LICENSE)
 
-Export web elements and viewports as SVG, or embed local images. For Chrome and Edge.
+Export a page element or the viewport as SVG with embedded page images. For Chrome and Edge.
 
 [Download](https://github.com/liubili/GrassDecom/releases/latest) · [Issues](https://github.com/liubili/GrassDecom/issues/new/choose) · [Sponsor](https://ifdian.net/a/liu_bili_Grass) · [中文](../README.md)
 
@@ -30,9 +30,11 @@ Supports box shadows, text shadows, CSS `drop-shadow()`, linear gradients and ra
 
 ## Images
 
-Use **Import images** to start an SVG at the first image’s dimensions, or drag files onto an existing preview. Drag a layer or use the arrow keys to move it. Changing its width preserves the aspect ratio.
+Exports include images and common CSS backgrounds from the selection or viewport. Responsive images use the source currently displayed by the browser. Open **Page images** in the preview to save individual files. Repeated images appear once.
 
-PNG, JPEG, WebP and GIF files are embedded byte for byte and work offline. Up to 6 MiB per file and 12 images per SVG. Check photo metadata before sharing.
+Original files come from the same-origin HTTP cache, `data:` or same-origin `blob:` URLs. When the original is unavailable, a readable `<img>` can be saved as a PNG snapshot. Some restricted or oversized images are skipped. Originals can include cropped areas and photo metadata. Check before sharing.
+
+Use **Import local image** to start an SVG or drop files onto the preview. Add up to 12 PNG, JPEG, WebP or GIF files, up to 6 MiB each. Drag a layer or use the arrow keys to move it. Changing the width preserves the aspect ratio.
 
 [Contribute](../CONTRIBUTING.md#english) · [Security](../SECURITY.md) · [Privacy](../PRIVACY.md) · [GPL-3.0-only](../LICENSE)
 

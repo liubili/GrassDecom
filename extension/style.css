@@ -129,6 +129,11 @@ button svg {
   font-size: 13px;
   color: var(--note);
 }
+.popup .export-hint {
+  text-align: center;
+  text-wrap: balance;
+  padding-bottom: 4px;
+}
 .popup p:empty {
   display: none;
 }
@@ -332,6 +337,95 @@ footer.bar {
 #note {
   margin-right: auto;
   max-width: 70ch;
+}
+#gallery {
+  width: min(474px, 100vw - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 36px);
+  padding: 0 22px 18px;
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 20px 90px #001d1740;
+}
+#gallery:modal {
+  overscroll-behavior: contain;
+}
+#gallery::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #08191569;
+}
+#gallery header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0 8px;
+  background: var(--bg);
+}
+#galleryTitle {
+  margin: 0;
+  font-size: 19px;
+}
+#gallery p {
+  color: var(--note);
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+#gallery #sourceStatus {
+  margin: 0 0 12px;
+}
+#sourceList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#sourceList li {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+  align-items: center;
+  border-block-start: 1px solid var(--stroke);
+}
+#sourceList li:last-child {
+  border-block-end: 1px solid var(--stroke);
+}
+#sourceList img {
+  width: 80px;
+  height: 60px;
+  flex: none;
+  object-fit: contain;
+  background: repeating-conic-gradient(#99a5a0 0 25%, #adbab5 0 50%) 0 0 / 16px 16px;
+  border-radius: 6px;
+}
+#sourceList span {
+  display: block;
+  color: var(--note);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#sourceList a {
+  margin-inline-start: auto;
+  color: var(--accent);
+  font-weight: 600;
+  min-height: 40px;
+  text-align: end;
+}
+@media (max-width: 400px) {
+  #gallery {
+    padding-inline: 14px;
+  }
+  #sourceList li {
+    gap: 8px;
+    font-size: 13px;
+  }
+  #sourceList img {
+    width: 52px;
+    height: 48px;
+  }
 }
 @media (max-width: 650px) {
   #controls,
