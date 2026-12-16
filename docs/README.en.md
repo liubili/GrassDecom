@@ -30,4 +30,4 @@ Conversion runs locally. Complex effects, cross-origin images and some fonts may
 
 [Contribute](../CONTRIBUTING.md#english) · [Security](../SECURITY.md) · [Privacy](../PRIVACY.md) · [GPL-3.0-only](../LICENSE)
 
-[![Daily GitHub stars for GrassDecom](star-history.svg)](https://www.star-history.com/#liubili/GrassDecom&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=liubili/GrassDecom&type=Date)](https://www.star-history.com/#liubili/GrassDecom&Date)

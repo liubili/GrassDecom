@@ -30,4 +30,4 @@
 
 [参与开发](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [隐私](PRIVACY.md) · [GPL-3.0-only](LICENSE)
 
-[![GrassDecom 每日新增 Star 趋势](docs/star-history.svg)](https://www.star-history.com/#liubili/GrassDecom&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=liubili/GrassDecom&type=Date)](https://www.star-history.com/#liubili/GrassDecom&Date)
