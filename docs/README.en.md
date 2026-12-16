@@ -26,7 +26,7 @@ Use ↑ and ↓ to change the selection, Enter to confirm and Esc to cancel.
 
 Open the extension from the toolbar. If access fails, check site access for the extension. Browser pages and extension stores cannot be exported.
 
-Common box and text shadows, linear gradients and radial gradients are supported. Complex effects, cross-origin images and some fonts may differ. After Effects and Blender exports are in development.
+Supports box shadows, text shadows, CSS `drop-shadow()`, linear gradients and radial gradients. Complex effects, cross-origin images and some fonts may differ. After Effects and Blender exports are in development.
 
 ## Images
 

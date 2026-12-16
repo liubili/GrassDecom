@@ -73,6 +73,51 @@
       position: relative;
       background-color: white;
     }
+    #translated {
+      position: absolute;
+      top: 310px;
+      left: 565px;
+      width: 44px;
+      height: 60px;
+      background: #16553c;
+      transform: translate(30px, -14px);
+    }
+    #translated::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #f7ae33;
+      transform: translate(-50%, -50%);
+    }
+    #translated::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      width: 10px;
+      height: 6px;
+      translate: -50% -50%;
+      background: #d4183c;
+    }
+    #silhouette {
+      position: absolute;
+      left: 693px;
+      top: 302px;
+      filter: drop-shadow(20px 4px 2px #d4183c);
+    }
+    #chain {
+      position: absolute;
+      left: 820px;
+      top: 315px;
+      width: 8px;
+      height: 8px;
+      background: #000;
+      filter: drop-shadow(-12px 0 0 #224455) drop-shadow(0 12px 0 #ffbb3388);
+    }
     pre {
       position: absolute;
       left: 660px;
@@ -92,5 +137,10 @@
       <option>PRIVATE-SELECT</option>
     </select>
   </div>
+  <div id="translated"></div>
+  <svg id="silhouette" width="60" height="60" viewBox="0 0 60 60">
+    <circle cx="30" cy="30" r="11" fill="#16553c" />
+  </svg>
+  <div id="chain"></div>
   <pre><span>  code</span><span> =  7</span></pre>
 </html>

@@ -43,6 +43,12 @@ export async function checkRendering({ page, action, preview, url }) {
         second: rgb(83, 310),
         third: rgb(102, 310),
         icon: rgb(378, 275),
+        translated: rgb(602, 308),
+        decoration: rgb(617, 326),
+        shifted: rgb(614, 307),
+        silhouette: rgb(744, 336),
+        clear: rgb(763, 321),
+        chain: rgb(812, 331),
       };
     };
     return { colors: sample(image), original: sample(reference) };
@@ -70,6 +76,13 @@ export async function checkRendering({ page, action, preview, url }) {
   assert.deepEqual(colors.second, [0, 0, 255]);
   assert.deepEqual(colors.third, colors.first);
   assert.deepEqual(colors.icon, [18, 180, 103]);
+  assert.deepEqual(colors.translated, [22, 85, 60]);
+  assert.deepEqual(colors.decoration, [247, 174, 51]);
+  assert.deepEqual(colors.shifted, [212, 24, 60]);
+  assert.deepEqual(colors.silhouette, [212, 24, 60]);
+  assert.deepEqual(colors.clear, [255, 255, 255]);
+  assert(colors.chain[0] === 255 && colors.chain[1] > 210 && colors.chain[2] > 140);
+  assert.doesNotMatch(await tab.locator("#note").innerText(), /skipped|跳过/i);
   await tab.close();
 
   await action("pick");
@@ -79,5 +92,18 @@ export async function checkRendering({ page, action, preview, url }) {
   assert.match(card.svg, /<feGaussianBlur/);
   assert.doesNotMatch(card.svg, /radialGradient|<text/);
   await card.tab.close();
-  console.log("PASS / decoded shadow, gradient, pseudo-element, paint order and selection bounds");
+  await action("pick");
+  await page.mouse.click(698, 306);
+  const icon = await preview();
+  assert.match(icon.svg, /width="86" height="72"/);
+  assert.match(icon.svg, /<feDropShadow[^>]*stdDeviation="2"/);
+  assert.doesNotMatch(icon.svg, /<text|<rect/);
+  await icon.tab.close();
+
+  await page.locator("#translated").evaluate((el) => (el.style.transform = "rotate(15deg)"));
+  await action("view");
+  const rotated = await preview();
+  assert.match(await rotated.tab.locator("#note").innerText(), /skipped|跳过/i);
+  await rotated.tab.close();
+  console.log("PASS / decoded shadows, gradients, translated decorations, paint order and selection bounds");
 }

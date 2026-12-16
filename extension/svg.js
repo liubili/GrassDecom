@@ -110,7 +110,7 @@
       add(add(defs, "clipPath", { id }), "rect", { ...r, ...radius(r, style) });
       group.setAttribute("clip-path", "url(#" + id + ")");
     }
-    const { gradient, boxShadows, textShadow } = create({ add, defs, nextId, num, color, state });
+    const { gradient, boxShadows, textShadow, dropShadow } = create({ add, defs, nextId, num, color, state });
     // Snap painted box edges to device pixels while retaining fractional text metrics.
     function snap(r) {
       const scale = devicePixelRatio || 1;
@@ -437,6 +437,20 @@
       if (!canvas.childElementCount) canvas.remove();
     }
 
+    // DOM rectangles already include translations. Pseudo-elements have no
+    // rectangle, so apply the computed translation to their inferred position.
+    const unshifted = { x: 0, y: 0 };
+    function translation(style) {
+      if (style.rotate !== "none" || style.scale !== "none") return;
+      if (style.transform === "none") return unshifted;
+      try {
+        const m = new DOMMatrixReadOnly(style.transform);
+        if (m.is2D && m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1) return { x: m.e, y: m.f };
+      } catch {
+        // Keep the rest of the export if a computed transform cannot be parsed.
+      }
+    }
+
     // An empty, positioned decoration has no DOM box to measure. Its computed
     // insets and content size are enough when the parent is its containing block.
     function decoration(element, type, r, s) {
@@ -449,11 +463,12 @@
         +style.opacity === 0
       )
         return;
+      const shift = translation(style);
       if (
         style.content !== '""' ||
         style.position !== "absolute" ||
         s.position === "static" ||
-        style.transform !== "none" ||
+        !shift ||
         style.maskImage !== "none"
       ) {
         state.skipped = true;
@@ -477,7 +492,18 @@
         (style.top === "auto"
           ? container.height - px(style.bottom) - height - px(style.marginBottom)
           : px(style.top) + px(style.marginTop));
-      return { style, rect: snap({ x, y, width, height }), level: px(style.zIndex) };
+      const move = style.translate === "none" ? [] : style.translate.split(" ");
+      if (move.length > 2 || move.some((part) => !/^-?[\d.]+(?:px|%)$/.test(part))) {
+        state.skipped = true;
+        return;
+      }
+      const rect = snap({
+        x: x + shift.x + cssLength(move[0], width),
+        y: y + shift.y + cssLength(move[1], height),
+        width,
+        height,
+      });
+      return { style, rect, level: px(style.zIndex) };
     }
 
     function childrenOf(element, group, r, s, depth, visible) {
@@ -507,6 +533,7 @@
             opacity: item.style.opacity === "1" ? undefined : item.style.opacity,
           });
           paint(part, item.rect, item.style);
+          dropShadow(part, item.rect, item.style);
           if (!part.childElementCount) part.remove();
         } else if (item.node.nodeType === Node.TEXT_NODE) text(item.node, group, s);
         else visit(item.node, group, depth + 1, item.style);
@@ -554,7 +581,7 @@
       const group = add(parent, "g", s.opacity === "1" ? {} : { opacity: num(Number(s.opacity)) });
       if (visible) {
         paint(group, r, s);
-        if (s.filter !== "none" || s.maskImage !== "none" || s.transform !== "none") state.skipped = true;
+        if (s.maskImage !== "none" || !translation(s)) state.skipped = true;
       }
       if (
         sensitive.has(tag) ||
@@ -578,6 +605,7 @@
         if (content !== group && !content.childElementCount) content.remove();
       }
       if (!group.childElementCount) group.remove();
+      else if (visible) dropShadow(group, r, s);
     }
     if (selected) {
       for (let el = selected; el; el = el.assignedSlot || el.parentElement || el.getRootNode().host) {
